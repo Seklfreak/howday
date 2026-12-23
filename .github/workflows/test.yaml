@@ -46,8 +46,8 @@ jobs:
             < supabase/tests/contact_graph.sql
 
   build:
-    # macos-26 for the iOS 26 SDK, matching what testflight.yaml ships with.
-    runs-on: macos-26
+    # xcode-27 for the iOS 27 SDK, matching what testflight.yaml ships with.
+    runs-on: xcode-27
     steps:
       - uses: actions/checkout@v7
 
