@@ -97,6 +97,22 @@ jobs:
       # the HowdayTests target (Tests/) on the simulator. Unsigned is fine
       # for unit tests; only Keychain writes would mind, and nothing here
       # signs in.
+      # Packages (Supabase, Sentry, ...) keep their file dates in the cache, so
+      # Xcode reuses what it built from them; the app itself is always built
+      # anew, as a checkout has new dates. Another Xcode or package version
+      # starts over: project.yml pins them exactly.
+      - name: Xcode version
+        id: xcode
+        run: echo "build=$(xcodebuild -version | awk '/Build/ {print $3}')" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v6
+        with:
+          path: |
+            build/dd/SourcePackages
+            build/dd/Build
+            build/dd/ModuleCache.noindex
+          key: xcode-${{ steps.xcode.outputs.build }}-${{ hashFiles('project.yml') }}
+
       - name: Build and test (iOS Simulator, unsigned)
         run: |
           SIM=$(xcrun simctl list devices available -j \
@@ -105,4 +121,5 @@ jobs:
           xcodebuild test \
             -project Howday.xcodeproj -scheme Howday \
             -destination "id=$SIM" \
+            -derivedDataPath build/dd \
             CODE_SIGNING_ALLOWED=NO
